@@ -1,0 +1,43 @@
+[build-system]
+# scikit-build-core drives CMake (for the HIP/C++ core) from a standard pip install.
+requires = ["scikit-build-core>=0.8", "pybind11>=2.12"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "rocm-planck"
+version = "0.0.0"
+description = "A thin ROCm/HIP statevector simulation core for AMD GPUs"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "mk" }]
+keywords = ["quantum", "statevector", "simulation", "rocm", "hip", "amd", "mi300x", "vqe", "quantum-chemistry"]
+classifiers = [
+    "Development Status :: 1 - Planning",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: C++",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+dependencies = [
+    "numpy>=1.24",
+]
+
+[project.optional-dependencies]
+# Framework adapters — each is optional; planck never hard-depends on them.
+qiskit = ["qiskit>=1.0"]
+cirq = ["cirq-core>=1.0"]
+pennylane = ["pennylane>=0.40"]
+# Correctness/dev tooling (parity tests cross-check every adapter vs its native simulator).
+dev = ["pytest>=7", "qiskit>=1.0", "cirq-core>=1.0", "pennylane>=0.40", "numpy>=1.24"]
+
+# Lets `qml.device("planck.qubit", wires=n)` discover the planck PennyLane device.
+[project.entry-points."pennylane.plugins"]
+"planck.qubit" = "planck.adapters.pennylane:PlanckDevice"
+
+[tool.scikit-build]
+# Python package lives under python/; CMake builds the hipStateVec core + bindings.
+wheel.packages = ["python/planck"]
+cmake.version = ">=3.21"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

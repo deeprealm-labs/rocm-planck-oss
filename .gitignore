@@ -1,0 +1,49 @@
+# Build
+build/
+build-*/
+_build/
+cmake-build-*/
+*.o
+*.obj
+*.so
+*.dylib
+*.dll
+*.a
+CMakeCache.txt
+CMakeFiles/
+compile_commands.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+
+# HIP / ROCm
+*.hsaco
+*.isa
+*.s
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Benchmark artifacts
+benchmarks/out/
+*.prof
+*.nsys-rep
+*.rocprof
+
+# Secrets (never commit)
+.env
+.env.*
+!.env.example
