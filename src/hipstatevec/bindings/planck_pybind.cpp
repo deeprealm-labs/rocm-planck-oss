@@ -6,11 +6,18 @@ namespace py = pybind11;
 using namespace planck;
 
 namespace {
+// Keeps 2^n * sizeof(complex128) well inside 64 bits.
+int checked_qubits(int n){
+  if (n < 0 || n > 40)
+    throw std::invalid_argument("num_qubits must be between 0 and 40");
+  return n;
+}
+
 struct SV {
   int n;
   int dt;        // 0 = complex128, 1 = complex64
   void* d;
-  SV(int n_, int dt_) : n(n_), dt(dt_), d(sv_alloc(n_, dt_)) {}
+  SV(int n_, int dt_) : n(checked_qubits(n_)), dt(dt_), d(sv_alloc(n, dt_)) {}
   SV(int n_, int dt_, void* d_) : n(n_), dt(dt_), d(d_) {}
   ~SV(){ if (d) sv_free(d); }
   SV(const SV&) = delete;
@@ -81,7 +88,7 @@ PYBIND11_MODULE(_core, m){
     }, py::arg("kinds"), py::arg("q0"), py::arg("q1"), py::arg("params"))
     .def("scale", [](SV& s, std::complex<double> z){ sv_scale(s.d, s.n, s.dt, z); })
     // complex128-only (expectation + adjoint gradient)
-    .def_static("alloc_null", [](int n){ return new SV(n, DT_C128, sv_alloc_null(n)); })
+    .def_static("alloc_null", [](int n){ return new SV(n, DT_C128, sv_alloc_null(checked_qubits(n))); })
     .def("pauli_expect", [](const SV& s, uint64_t xm, uint64_t zm, int yc){
       s.require_c128("pauli_expect");
       return sv_pauli_expect(s.d, s.n, xm, zm, yc);

@@ -40,3 +40,12 @@ def test_repeated_alloc_free_no_leak():
     """Many alloc/free cycles must not exhaust memory (frees actually return)."""
     for _ in range(200):
         planck.StateVector(16).apply_1q(g.X(), 0).to_numpy()   # 1 MB each, must be freed
+
+
+@pytest.mark.parametrize("n", [-1, 41, 60, 64])
+def test_out_of_range_qubit_count_rejected(n):
+    from planck import _core
+    with pytest.raises(ValueError):
+        _core.SV(n)
+    with pytest.raises(ValueError):
+        _core.SV.alloc_null(n)
